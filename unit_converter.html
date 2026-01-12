@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>محول المقادير</title>
+<style>
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+    text-align: center;
+    padding: 20px;
+}
+.box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 450px;
+    margin: auto;
+}
+input, select, button {
+    width: 90%;
+    padding: 10px;
+    margin: 5px;
+    font-size: 16px;
+}
+button {
+    background: #28a745;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+button:hover {
+    background: #1e7e34;
+}
+#result {
+    margin-top: 15px;
+    font-size: 18px;
+    font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>محول المقادير</h2>
+
+<select id="category" onchange="updateUnits()">
+    <option value="weight">الوزن</option>
+    <option value="length">الأطوال</option>
+</select>
+
+<input type="number" id="value" placeholder="أدخل القيمة">
+<br>
+<select id="fromUnit"></select>
+<select id="toUnit"></select>
+<br>
+<button onclick="convert()">حول</button>
+
+<div id="result"></div>
+</div>
+
+<script>
+const units = {
+    weight: {
+        mg: 0.001,  // ميليغرام → غرام
+        g: 1,       // غرام → غرام
+        kg: 1000    // كيلوغرام → غرام
+    },
+    length: {
+        mm: 0.001,  // مليمتر → متر
+        cm: 0.01,   // سنتيمتر → متر
+        m: 1,       // متر → متر
+        hm: 100,    // هكتومتر → متر
+        km: 1000    // كيلومتر → متر
+    }
+};
+
+function updateUnits() {
+    let category = document.getElementById("category").value;
+    let fromSelect = document.getElementById("fromUnit");
+    let toSelect = document.getElementById("toUnit");
+
+    fromSelect.innerHTML = "";
+    toSelect.innerHTML = "";
+
+    for (let unit in units[category]) {
+        let option1 = document.createElement("option");
+        option1.value = unit;
+        option1.text = unit;
+        fromSelect.add(option1);
+
+        let option2 = document.createElement("option");
+        option2.value = unit;
+        option2.text = unit;
+        toSelect.add(option2);
+    }
+}
+
+function convert() {
+    let value = parseFloat(document.getElementById("value").value);
+    if (isNaN(value)) {
+        document.getElementById("result").innerText = "أدخل قيمة صحيحة!";
+        return;
+    }
+
+    let category = document.getElementById("category").value;
+    let from = document.getElementById("fromUnit").value;
+    let to = document.getElementById("toUnit").value;
+
+    // التحويل
+    let valueInBase = value * units[category][from]; // إلى الوحدة الأساسية (غرام أو متر)
+    let finalValue = valueInBase / units[category][to];
+
+    // حذف الفاصلة إذا عدد صحيح
+    if (Number.isInteger(finalValue)) {
+        finalValue = finalValue.toString();
+    } else {
+        finalValue = finalValue.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+    }
+
+    document.getElementById("result").innerText = "النتيجة: " + finalValue + " " + to;
+}
+
+// تهيئة الصفحة
+updateUnits();
+</script>
+
+</body>
+</html>
